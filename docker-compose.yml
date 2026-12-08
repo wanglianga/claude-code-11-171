@@ -1,0 +1,22 @@
+services:
+  community-app:
+    build: .
+    image: community-shared-source:1.0
+    container_name: community-shared-source
+    ports:
+      - "8000:8000"
+    environment:
+      APP_DB_PATH: /app/data/app.db
+      STATIC_DIR: /app/frontend/dist
+    volumes:
+      # SQLite 持久化到命名卷；执行 docker compose down -v 可回到种子基线
+      - app-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  app-data:
